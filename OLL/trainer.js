@@ -1,5 +1,10 @@
-const rowColors = ["#10131a", "yellow", "green"];
+const rowColors = ["black", "yellow", "green"];
 const storageKey = "oll-trainer:case-color:";
+const statusLabels = {
+  black: "Haven't learned yet",
+  yellow: "Learning",
+  green: "Finished learning",
+};
 
 function applyRowColor(row, color) {
   const colorIndex = rowColors.indexOf(color);
@@ -11,7 +16,7 @@ function applyRowColor(row, color) {
   row.dataset.color = color;
   row.setAttribute(
     "aria-label",
-    `OLL case ${row.dataset.case}, highlighted ${color}. Press Enter or Space to change color.`
+    `OLL case ${row.dataset.case}. Status: ${statusLabels[color]}. Press Enter or Space to change status.`
   );
   return true;
 }
@@ -30,16 +35,36 @@ function cycleRowColor(row) {
 
   applyRowColor(row, color);
   saveRowColor(row, color);
+  updateProgressCounts();
+}
+
+function updateProgressCounts() {
+  const counts = { black: 0, yellow: 0, green: 0 };
+
+  document.querySelectorAll(".oll-table tbody tr").forEach((row) => {
+    if (Object.prototype.hasOwnProperty.call(counts, row.dataset.color)) {
+      counts[row.dataset.color] += 1;
+    }
+  });
+
+  Object.entries(counts).forEach(([color, count]) => {
+    document.getElementById(`count-${color}`).textContent = String(count);
+  });
 }
 
 document.querySelectorAll(".oll-table tbody tr").forEach((row) => {
   try {
     const savedColor = window.localStorage.getItem(`${storageKey}${row.dataset.case}`);
-    if (savedColor !== null && !applyRowColor(row, savedColor)) {
-      console.warn(`Ignoring invalid saved color for OLL case ${row.dataset.case}.`);
+    const color = savedColor === "#10131a" ? "black" : savedColor;
+    if (color === null || !applyRowColor(row, color)) {
+      if (color !== null) {
+        console.warn(`Ignoring invalid saved color for OLL case ${row.dataset.case}.`);
+      }
+      applyRowColor(row, "black");
     }
   } catch (error) {
     console.error(`Could not restore the color for OLL case ${row.dataset.case}.`, error);
+    applyRowColor(row, "black");
   }
 
   row.addEventListener("click", () => cycleRowColor(row));
@@ -50,3 +75,5 @@ document.querySelectorAll(".oll-table tbody tr").forEach((row) => {
     }
   });
 });
+
+updateProgressCounts();

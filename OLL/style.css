@@ -82,6 +82,52 @@ h1 {
   line-height: 1.6;
 }
 
+.progress-summary {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 12px;
+  margin-bottom: 30px;
+}
+
+.progress-counter {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 16px 18px;
+  border: 1px solid;
+  border-radius: 12px;
+}
+
+.progress-counter--black {
+  border-color: #343a47;
+  color: #f3f5f8;
+  background: #10131a;
+}
+
+.progress-counter--yellow {
+  border-color: #ffe34d;
+  color: #17191e;
+  background: #ffe34d;
+}
+
+.progress-counter--green {
+  border-color: #62d78a;
+  color: #102015;
+  background: #62d78a;
+}
+
+.progress-label {
+  font-size: .9rem;
+  font-weight: 650;
+}
+
+.progress-count {
+  font-size: 1.5rem;
+  font-variant-numeric: tabular-nums;
+  font-weight: 750;
+}
+
 .table-hint {
   margin: 0 0 10px;
   color: var(--muted);
@@ -243,6 +289,12 @@ h1 {
   .table-hint {
     text-align: left;
     line-height: 1.5;
+  }
+
+  .progress-summary {
+    grid-template-columns: 1fr;
+    gap: 8px;
+    margin-bottom: 24px;
   }
 
   .oll-table,
